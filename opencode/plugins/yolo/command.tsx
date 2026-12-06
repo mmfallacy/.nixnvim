@@ -9,7 +9,8 @@ export default Plugin.define({
       commands: [
         {
           id: "yolo.command",
-          title: "Toggle automatic permission approval",
+          title: "Toggle YOLO (automatic permission approval)",
+          palette: true,
           slash: { name: "yolo", arguments: true },
           async run(input) {
             const action = input?.trim().toLowerCase() || "toggle";
