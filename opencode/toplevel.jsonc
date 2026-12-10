@@ -23,5 +23,6 @@
     "./plugins/rtk",
     "./plugins/shellhook",
     "./plugins/skill-references",
+    "{env:OPENCODE_WORKTRUNK_PLUGIN}",
   ],
 }

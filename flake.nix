@@ -34,7 +34,10 @@
             aider = pkgs-unstable.aider-chat;
             gemini-cli = pkgs-unstable.gemini-cli;
             opencode = pkgs-master.callPackage ./nix/packages/opencode.nix {
-              runtimeDeps = [ pkgs-unstable.rtk ];
+              runtimeDeps = [
+                pkgs-unstable.rtk
+                pkgs-master.worktrunk
+              ];
             };
             ocdv = opencode.override {
               xdgConfig = "/Users/mmfallacy/.nixnvim/";

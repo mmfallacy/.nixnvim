@@ -1,7 +1,9 @@
 {
   opencode,
   claude-code,
+  worktrunk,
   stdenvNoCC,
+  runCommand,
   symlinkJoin,
   makeWrapper,
   lib,
@@ -11,6 +13,11 @@
   runtimeDeps ? [ ],
 }:
 let
+  worktrunk-plugin = runCommand "worktrunk-opencode-plugin-${worktrunk.version}" { } ''
+    install -Dm444 ${worktrunk.src}/dev/opencode-plugin.ts $out/index.ts
+    install -Dm444 ${worktrunk.src}/LICENSE $out/LICENSE
+  '';
+
   opencode-wrapped = stdenvNoCC.mkDerivation {
     name = "opencode-wrapped";
     buildInputs = [ makeWrapper ];
@@ -29,6 +36,8 @@ let
         --set XDG_CONFIG_HOME "${xdgConfig}" \
         --set OPENCODE_DISABLE_LSP_DOWNLOAD true \
         --set OPENCODE_EXPERIMENTAL_LSP_TOOL true \
+        --set OPENCODE_WORKTRUNK_PLUGIN "${worktrunk-plugin}" \
+        --set-default WORKTRUNK_CONFIG_PATH "${xdgConfig}/opencode/worktrunk.toml" \
         --prefix PATH : ${lib.makeBinPath runtimeDeps}
         ${lib.escapeShellArgs wrapperArgs}
 
