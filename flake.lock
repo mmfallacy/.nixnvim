@@ -28,20 +28,17 @@
         "url": "https://channels.nixos.org/nixos-25.11/nixexprs.tar.xz"
       }
     },
-    "nixpkgs-master": {
+    "nixpkgs-rolling": {
       "locked": {
-        "lastModified": 1794899856,
-        "narHash": "sha256-xfe9OE0y5mWchhlk+VMjjuLAfaph6Z6SnRpCaJhtg3Y=",
-        "owner": "nixos",
-        "repo": "nixpkgs",
-        "rev": "ec8911ed2b803193a1445fc67586b0ef1fd755ea",
-        "type": "github"
+        "lastModified": 1797256537,
+        "narHash": "sha256-Cgxxxm9EB9jTt3/FJOT5jAc2Dqi0uwKp9qDfQN5aQyA=",
+        "rev": "898d20eb25585b8c1943adfe41b3da52a14f4575",
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixpkgs/nixpkgs-27.05pre1142587.898d20eb2558/nixexprs.tar.xz"
       },
       "original": {
-        "owner": "nixos",
-        "ref": "master",
-        "repo": "nixpkgs",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz"
       }
     },
     "nixpkgs-stable": {
@@ -74,7 +71,7 @@
       "inputs": {
         "mnw": "mnw",
         "nixpkgs-last": "nixpkgs-last",
-        "nixpkgs-master": "nixpkgs-master",
+        "nixpkgs-rolling": "nixpkgs-rolling",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "systems": "systems"
