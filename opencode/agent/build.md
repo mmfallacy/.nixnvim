@@ -1,6 +1,5 @@
 ---
 mode: primary
-model: openai/gpt-6.1-sol
-variant: medium
+model: openai/gpt-6.3-astra#medium
 temperature: 0.2
 ---
