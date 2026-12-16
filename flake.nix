@@ -25,7 +25,7 @@
 
           extras = rec {
             pkgs-unstable = import inputs.nixpkgs-unstable default;
-            pkgs-rolling = import inputs.nixpkgs-rolling default;
+            pkgs-master = import inputs.nixpkgs-master default;
             pkgs-last = import inputs.nixpkgs-last default;
 
             # nil = inputs.nil.packages.${system}.nil;
@@ -33,10 +33,10 @@
 
             aider = pkgs-unstable.aider-chat;
             gemini-cli = pkgs-unstable.gemini-cli;
-            opencode = pkgs-rolling.callPackage ./nix/packages/opencode.nix {
+            opencode = pkgs-master.callPackage ./nix/packages/opencode.nix {
               runtimeDeps = [
                 pkgs-unstable.rtk
-                pkgs-rolling.worktrunk
+                pkgs-master.worktrunk
               ];
             };
             ocdv = opencode.override {
@@ -73,7 +73,7 @@
     nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz";
     nixpkgs-last.url = "https://channels.nixos.org/nixos-25.11/nixexprs.tar.xz";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
-    nixpkgs-rolling.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
+    nixpkgs-master.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
     systems.url = "github:nix-systems/default";
     mnw.url = "github:Gerg-L/mnw";
   };

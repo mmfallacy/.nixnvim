@@ -28,7 +28,7 @@
         "url": "https://channels.nixos.org/nixos-25.11/nixexprs.tar.xz"
       }
     },
-    "nixpkgs-rolling": {
+    "nixpkgs-master": {
       "locked": {
         "lastModified": 1797256537,
         "narHash": "sha256-Cgxxxm9EB9jTt3/FJOT5jAc2Dqi0uwKp9qDfQN5aQyA=",
@@ -71,7 +71,7 @@
       "inputs": {
         "mnw": "mnw",
         "nixpkgs-last": "nixpkgs-last",
-        "nixpkgs-rolling": "nixpkgs-rolling",
+        "nixpkgs-master": "nixpkgs-master",
         "nixpkgs-stable": "nixpkgs-stable",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "systems": "systems"
