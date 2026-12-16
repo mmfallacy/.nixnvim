@@ -15,7 +15,6 @@
 let
   worktrunk-plugin = runCommand "worktrunk-opencode-plugin-${worktrunk.version}" { } ''
     install -Dm444 ${worktrunk.src}/dev/opencode-plugin.ts $out/index.ts
-    install -Dm444 ${worktrunk.src}/LICENSE $out/LICENSE
   '';
 
   opencode-wrapped = stdenvNoCC.mkDerivation {
