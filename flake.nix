@@ -33,7 +33,13 @@
 
             aider = pkgs-unstable.aider-chat;
             gemini-cli = pkgs-unstable.gemini-cli;
+            worktree-plugin = pkgs-master.callPackage ./nix/packages/worktree-plugin.nix { };
             opencode = pkgs-master.callPackage ./nix/packages/opencode.nix {
+              wrapperArgs = [
+                "--set"
+                "OPENCODE_WORKTRUNK_PLUGIN"
+                "${worktree-plugin}"
+              ];
               runtimeDeps = [
                 pkgs-unstable.rtk
                 pkgs-master.worktrunk
@@ -60,6 +66,7 @@
             gemini-cli = extras.gemini-cli;
             kulala-fmt = pkgs.callPackage ./nix/packages/kulala-fmt { };
             opencode = extras.opencode;
+            worktree-plugin = extras.worktree-plugin;
             ocdv = extras.ocdv;
           };
         }
