@@ -35,14 +35,12 @@
             gemini-cli = pkgs-unstable.gemini-cli;
             worktree-plugin = pkgs-master.callPackage ./nix/packages/worktree-plugin.nix { };
             opencode = pkgs-master.callPackage ./nix/packages/opencode.nix {
-              wrapperArgs = [
-                "--set"
-                "OPENCODE_WORKTRUNK_PLUGIN"
-                "${worktree-plugin}"
-              ];
               runtimeDeps = [
                 pkgs-unstable.rtk
                 pkgs-master.worktrunk
+              ];
+              vendoredPlugins = [
+                worktree-plugin
               ];
             };
             ocdv = opencode.override {
