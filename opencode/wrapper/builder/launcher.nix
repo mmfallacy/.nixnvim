@@ -10,7 +10,13 @@
     let
       inherit (config) package extraEnv wrapperArgs;
       pathPackages = config.extraPackages ++ config.runtimePackages;
-      envArgs = lib.concatLists (lib.mapAttrsToList (key: value: [ "--set" key value ]) extraEnv);
+      envArgs = lib.concatLists (
+        lib.mapAttrsToList (key: value: [
+          "--set"
+          key
+          value
+        ]) extraEnv
+      );
     in
     stdenvNoCC.mkDerivation (finalAttrs: {
       name = "opencode-wrapped";
@@ -22,6 +28,7 @@
         runHook preInstall
 
         mkdir -p "$out/bin"
+
         makeWrapper ${package}/bin/opencode "$out/bin/opencode" \
           --unset OPENCODE_CONFIG_DIR \
           --set XDG_CONFIG_HOME ${configTree} \

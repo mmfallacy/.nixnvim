@@ -1,6 +1,10 @@
 {
   flake.wrapper.builder-parts.configTree =
-    { config, formats, linkFarm }:
+    {
+      config,
+      formats,
+      linkFarm,
+    }:
     let
       inherit (config) settings tuiSettings;
       json = formats.json { };
