@@ -74,8 +74,25 @@
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "opencode": "opencode",
+        "shared-lib": "shared-lib",
         "systems": "systems"
       }
+    },
+    "shared-lib": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "path": "./shared-lib",
+        "type": "path"
+      },
+      "original": {
+        "path": "./shared-lib",
+        "type": "path"
+      },
+      "parent": []
     },
     "systems": {
       "locked": {

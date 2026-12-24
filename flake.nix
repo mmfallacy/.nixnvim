@@ -11,6 +11,11 @@
       inputs.nixpkgs-lib.follows = "nixpkgs";
     };
 
+    shared-lib = {
+      url = "path:./shared-lib";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+
     opencode = {
       url = "path:./opencode";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
@@ -25,6 +30,7 @@
       systems = import inputs.systems;
 
       flake = inputs.nixpkgs.lib.mkMerge [
+        inputs.shared-lib.outputs
         inputs.opencode.outputs
       ];
     };
