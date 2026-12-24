@@ -31,6 +31,12 @@
           default = { };
         };
 
+        wrapperArgs = mkOption {
+          type = types.listOf types.str;
+          default = [ ];
+          description = "Additional makeWrapper arguments, applied after extraEnv.";
+        };
+
         settings = mkOption {
           type = jsonObject;
           default = { };
