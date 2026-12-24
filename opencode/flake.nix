@@ -18,11 +18,16 @@
 
   outputs =
     inputs@{ flake-parts, ... }:
+    let
+      inherit (inputs.shared-lib.lib) import-tree;
+      inherit (inputs.nixpkgs) lib;
+    in
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = import inputs.systems;
 
-      perSystem = { pkgs, ... }: {
-        packages.opencode = pkgs.opencode;
-      };
+      imports = lib.flatten [
+        ./options.nix
+        (import-tree ./wrapper)
+      ];
     };
 }
