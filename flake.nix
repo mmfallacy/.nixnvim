@@ -31,6 +31,10 @@
       imports = [ ./options.nix ];
       systems = import inputs.systems;
 
+      perSystem = { pkgs, ... }: {
+        formatter = pkgs.nixfmt-tree;
+      };
+
       flake = inputs.nixpkgs.lib.mkMerge [
         inputs.shared-lib.outputs
         inputs.opencode.outputs
