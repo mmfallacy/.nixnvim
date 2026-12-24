@@ -21,12 +21,14 @@
       inputs.nixpkgs.follows = "nixpkgs-unstable";
       inputs.systems.follows = "systems";
       inputs.flake-parts.follows = "flake-parts";
+      inputs.shared-lib.follows = "shared-lib";
     };
   };
 
   outputs =
     inputs@{ flake-parts, ... }:
     flake-parts.lib.mkFlake { inherit inputs; } {
+      imports = [ ./options.nix ];
       systems = import inputs.systems;
 
       flake = inputs.nixpkgs.lib.mkMerge [

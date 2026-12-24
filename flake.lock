@@ -54,6 +54,9 @@
         "nixpkgs": [
           "nixpkgs-unstable"
         ],
+        "shared-lib": [
+          "shared-lib"
+        ],
         "systems": [
           "systems"
         ]
@@ -80,7 +83,7 @@
     },
     "shared-lib": {
       "inputs": {
-        "nixpkgs": [
+        "nixpkgs-lib": [
           "nixpkgs"
         ]
       },
