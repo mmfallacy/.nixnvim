@@ -20,6 +20,11 @@ in
       description = "Package builder for pkgs.callPackage with an evaluated config.";
     };
 
+    builder-parts = mkOption {
+      type = types.lazyAttrsOf function;
+      description = "Functions for building individual wrapper components with pkgs.callPackage.";
+    };
+
     options = mkOption {
       type = types.deferredModule;
       description = "OpenCode option declarations for lib.evalModules.";
