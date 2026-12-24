@@ -1,12 +1,8 @@
 {
   flake.wrapper.builder-parts.configTree =
-    {
-      formats,
-      linkFarm,
-      settings,
-      tuiSettings,
-    }:
+    { config, formats, linkFarm }:
     let
+      inherit (config) settings tuiSettings;
       json = formats.json { };
     in
     linkFarm "opencode-config" {

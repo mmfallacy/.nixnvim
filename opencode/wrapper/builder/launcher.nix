@@ -1,22 +1,34 @@
 {
   flake.wrapper.builder-parts.launcher =
     {
+      config,
+      configTree,
       lib,
       makeWrapper,
-      runCommand,
-      configTree,
-      package,
-      extraEnv,
-      pathPackages,
+      stdenvNoCC,
     }:
     let
+      inherit (config) package extraEnv wrapperArgs;
+      pathPackages = config.extraPackages ++ config.runtimePackages;
       envArgs = lib.concatLists (lib.mapAttrsToList (key: value: [ "--set" key value ]) extraEnv);
     in
-    runCommand "opencode-wrapped" { nativeBuildInputs = [ makeWrapper ]; } ''
-      makeWrapper ${package}/bin/opencode "$out/bin/opencode" \
-        --unset OPENCODE_CONFIG_DIR \
-        --set XDG_CONFIG_HOME ${configTree} \
-        --prefix PATH : ${lib.escapeShellArg (lib.makeBinPath pathPackages)} \
-        ${lib.escapeShellArgs envArgs}
-    '';
+    stdenvNoCC.mkDerivation (finalAttrs: {
+      name = "opencode-wrapped";
+      dontUnpack = true;
+      nativeBuildInputs = [ makeWrapper ];
+      inherit wrapperArgs;
+
+      installPhase = ''
+        runHook preInstall
+
+        mkdir -p "$out/bin"
+        makeWrapper ${package}/bin/opencode "$out/bin/opencode" \
+          --unset OPENCODE_CONFIG_DIR \
+          --set XDG_CONFIG_HOME ${configTree} \
+          --prefix PATH : ${lib.escapeShellArg (lib.makeBinPath pathPackages)} \
+          ${lib.escapeShellArgs (envArgs ++ finalAttrs.wrapperArgs)}
+
+        runHook postInstall
+      '';
+    });
 }
