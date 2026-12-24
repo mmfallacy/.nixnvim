@@ -1,3 +1,0 @@
-#:schema https://worktrunk.dev/schema/user-config.json
-
-worktree-path = "~/.local/share/worktrunk/{{ repo }}/{{ branch | sanitize }}"
