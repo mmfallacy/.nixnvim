@@ -5,6 +5,9 @@
     opt = with pkgs.vimPlugins; [
       oil-nvim
       rest-nvim
+      plenary-nvim
+      telescope-nvim
+      telescope-fzf-native-nvim
     ];
   };
 
