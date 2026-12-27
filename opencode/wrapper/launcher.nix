@@ -13,6 +13,12 @@ in
         type = types.package;
         default = pkgs.opencode;
       };
+      options.name = mkOption {
+        type = types.addCheck types.str (name: builtins.match "[a-zA-Z0-9_][a-zA-Z0-9_.+-]*" name != null);
+        default = "opencode";
+        example = "opencode-work";
+        description = "Executable name used to derive the default instance directory.";
+      };
       options.extraEnv = mkOption {
         type = types.addCheck (types.attrsOf types.str) (
           env: lib.all (key: builtins.match "[A-Za-z_][A-Za-z0-9_]*" key != null) (builtins.attrNames env)
@@ -51,14 +57,25 @@ in
           value
         ]) (launcher.env context)
       );
-      flags = pathArgs ++ envArgs ++ launcher.args context;
+      instanceArgs = [
+        "--unset"
+        "OPENCODE_DB"
+        "--run"
+        ''
+          instance="''${XDG_STATE_HOME:-$HOME/.local/state}/opencode-instances/${config.name}"
+          export XDG_DATA_HOME="$instance/data"
+          export XDG_STATE_HOME="$instance/state"
+          export XDG_CACHE_HOME="$instance/cache"
+        ''
+      ];
+      flags = pathArgs ++ envArgs ++ instanceArgs ++ launcher.args context;
     in
-    pkgs.runCommand "opencode-wrapped"
+    pkgs.runCommand "${config.name}-wrapped"
       {
         nativeBuildInputs = [ pkgs.makeWrapper ];
       }
       ''
         mkdir -p "$out/bin"
-        makeWrapper ${config.package}/bin/opencode "$out/bin/opencode" ${lib.escapeShellArgs flags}
+        makeWrapper ${config.package}/bin/opencode "$out/bin/${config.name}" ${lib.escapeShellArgs flags}
       '';
 }

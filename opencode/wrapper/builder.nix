@@ -19,9 +19,9 @@ in
       launcher = wrapper.launcher.build (context // { inherit configTree; });
     in
     pkgs.symlinkJoin {
-      name = "opencode";
+      name = context.config.name;
       paths = [ launcher ] ++ wrapper.exposedPackages context;
       passthru = { inherit configTree; };
-      meta.mainProgram = "opencode";
+      meta.mainProgram = context.config.name;
     };
 }
