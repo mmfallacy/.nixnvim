@@ -1,10 +1,11 @@
+{ config, ... }:
 {
   name = "shilpa";
 
   serviceSettings = {
     # Run standalone: the sample password is public in the Nix store.
     disabled = true;
-    port = 49375;
+    port = config.constants.port;
     password = "unused-example";
   };
 
