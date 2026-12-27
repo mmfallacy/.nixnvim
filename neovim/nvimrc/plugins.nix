@@ -2,6 +2,11 @@
 {
   plugins = {
     start = [ pkgs.vimPlugins.lazy-nvim ];
-    opt = [ pkgs.vimPlugins.oil-nvim ];
+    opt = with pkgs.vimPlugins; [
+      oil-nvim
+      rest-nvim
+    ];
   };
+
+  extraLuaPackages = ps: ps.rest-nvim.propagatedBuildInputs;
 }
