@@ -8,7 +8,7 @@ in
     let
       evaluated = pkgs.lib.evalModules {
         specialArgs = { inherit pkgs; };
-        modules = [ wrapper.options ] ++ pkgs.lib.toList modules;
+        modules = [ wrapper.options config.wrapper.module ] ++ pkgs.lib.toList modules;
       };
     in
     pkgs.callPackage wrapper.builder { inherit (evaluated) config; };

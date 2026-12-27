@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config) wrapper;
+in
 {
   flake.wrapper.builder-parts.configTree =
     {
@@ -5,33 +9,13 @@
       formats,
       lib,
       runCommand,
-      writeText,
     }:
     let
       inherit (config)
-        files
         settings
         tuiSettings
         ;
       json = formats.json { };
-
-      installFile =
-        name: file:
-        let
-          invalid = part: part == "" || part == "." || part == "..";
-          source = if file.source != null then file.source else writeText "opencode-file" file.text;
-        in
-        if lib.any invalid (lib.splitString "/" name) then
-          throw "files.${name}: expected a relative path without empty, '.' or '..' components"
-        else if (file.source == null) == (file.text == null) then
-          throw "files.${name}: set exactly one of source or text"
-        else
-          ''
-            target=${lib.escapeShellArg name}
-            mkdir -p -- "$(dirname -- "$target")"
-            cp -RLT -- ${lib.escapeShellArg "${source}"} "$target"
-            chmod -R u+w -- "$target"
-          '';
 
       installJson =
         name: value:
@@ -49,7 +33,7 @@
     runCommand "opencode-config" { } ''
       mkdir -p "$out/opencode"
       cd "$out/opencode"
-      ${lib.concatStrings (lib.mapAttrsToList installFile files)}
+      ${wrapper.config.install { inherit config lib; }}
       ${installJson "opencode.json" settings}
       ${installJson "cli.json" tuiSettings}
     '';
