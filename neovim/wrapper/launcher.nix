@@ -9,6 +9,13 @@
     let
       inherit (lib) mkOption types;
       inherit (config) name package;
+      envArgs = lib.concatLists (
+        lib.mapAttrsToList (key: value: [
+          "--set"
+          key
+          value
+        ]) config.env
+      );
     in
     {
       options = {
@@ -20,6 +27,11 @@
           type = types.package;
           default = pkgs.neovim-unwrapped;
           description = "Unwrapped Neovim package.";
+        };
+        env = mkOption {
+          type = types.attrsOf types.str;
+          default = { };
+          internal = true;
         };
         wrapperArgs = mkOption {
           type = types.listOf types.str;
@@ -38,7 +50,8 @@
         nativeBuildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
           rm "$out/bin/nvim"
-          makeWrapper ${package}/bin/nvim "$out/bin/${name}" ${lib.escapeShellArgs config.wrapperArgs}
+          makeWrapper ${package}/bin/nvim "$out/bin/${name}" \
+            ${lib.escapeShellArgs (envArgs ++ config.wrapperArgs)}
           ${lib.optionalString (name != "nvim" || !pkgs.stdenv.hostPlatform.isLinux) ''
             rm -rf "$out/share/applications"
           ''}

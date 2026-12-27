@@ -77,10 +77,6 @@
             ${install "opt" opt}
           '';
 
-      config.wrapperArgs = [
-        "--set"
-        "NIXFORGE_NVIM_PACK"
-        "${config.configTree}"
-      ];
+      config.env.NIXFORGE_NVIM_PACK = "${config.configTree}";
     };
 }

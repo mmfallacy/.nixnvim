@@ -17,16 +17,10 @@
         };
       };
 
-      config.wrapperArgs = [
-        "--set"
-        "NVIM_APPNAME"
-        config.appName
-        "--set"
-        "NIXFORGE_NVIM_CONFIG"
-        "${config.configDir}"
-        "--set"
-        "VIMINIT"
-        "source ${./bootstrap.lua}"
-      ];
+      config.env = {
+        NVIM_APPNAME = config.appName;
+        NIXFORGE_NVIM_CONFIG = "${config.configDir}";
+        VIMINIT = "source ${./bootstrap.lua}";
+      };
     };
 }
