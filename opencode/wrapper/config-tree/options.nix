@@ -30,16 +30,10 @@
         description = "OpenCode v2 terminal settings for cli.json.";
       };
 
-      options.configDir = mkOption {
-        type = types.nullOr types.path;
-        default = null;
-        description = "Base directory containing the contents of the OpenCode config directory.";
-      };
-
       options.files = mkOption {
         type = types.attrsOf file;
         default = { };
-        description = "Files overlaid on configDir, keyed by relative path. Set exactly one of source or text.";
+        description = "Files keyed by relative path. Set exactly one of source or text.";
       };
     };
 }

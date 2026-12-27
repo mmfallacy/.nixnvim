@@ -9,7 +9,6 @@
     }:
     let
       inherit (config)
-        configDir
         files
         settings
         tuiSettings
@@ -50,10 +49,6 @@
     runCommand "opencode-config" { } ''
       mkdir -p "$out/opencode"
       cd "$out/opencode"
-      ${lib.optionalString (configDir != null) ''
-        cp -RL -- ${lib.escapeShellArg "${configDir}/."} .
-        chmod -R u+w .
-      ''}
       ${lib.concatStrings (lib.mapAttrsToList installFile files)}
       ${installJson "opencode.json" settings}
       ${installJson "cli.json" tuiSettings}
