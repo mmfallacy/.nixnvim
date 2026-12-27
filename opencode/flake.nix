@@ -26,7 +26,6 @@
       systems = import inputs.systems;
 
       imports = lib.flatten [
-        ./options.nix
         (import-tree ./wrapper)
       ];
     };
