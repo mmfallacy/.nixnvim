@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config) wrapper;
+in
 {
   flake.wrapper.builder-parts.launcher =
     {
@@ -9,7 +13,7 @@
     }:
     let
       inherit (config) package extraEnv wrapperArgs;
-      pathPackages = config.extraPackages ++ config.runtimePackages;
+      pathPackages = wrapper.launcher.packages { inherit config lib; };
       envArgs = lib.concatLists (
         lib.mapAttrsToList (key: value: [
           "--set"
