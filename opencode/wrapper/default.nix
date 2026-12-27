@@ -18,4 +18,6 @@ in
       args = mkOption { type = types.functionTo (types.listOf types.str); };
     };
   };
+
+  config.flake.wrapper.build = config.wrapper.builder;
 }
