@@ -1,22 +1,17 @@
 { config, ... }:
 let
   inherit (config) wrapper;
-  inherit (config.flake.wrapper) builder-parts;
 in
 {
   flake.wrapper.builder =
-    {
-      config,
-      callPackage,
-      symlinkJoin,
-    }:
+    context@{ pkgs, ... }:
     let
-      configTree = callPackage builder-parts.configTree { inherit config; };
-      launcher = callPackage builder-parts.launcher { inherit config configTree; };
+      configTree = wrapper.config.build context;
+      launcher = wrapper.launcher.build (context // { inherit configTree; });
     in
-    symlinkJoin {
+    pkgs.symlinkJoin {
       name = "opencode";
-      paths = [ launcher ] ++ wrapper.exposedPackages { inherit config; };
+      paths = [ launcher ] ++ wrapper.exposedPackages context;
       passthru = { inherit configTree; };
       meta.mainProgram = "opencode";
     };
