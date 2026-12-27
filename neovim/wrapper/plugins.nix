@@ -30,12 +30,11 @@
       inherit (config.plugins) start opt;
       byName = lib.groupBy (entry: entry.name) (start ++ opt);
       duplicates = lib.filterAttrs (_: entries: builtins.length entries > 1) byName;
-      links =
+      install =
         group:
-        map (entry: {
-          name = "pack/nixforge/${group}/${entry.name}";
-          inherit (entry) path;
-        });
+        lib.concatMapStringsSep "\n" (
+          entry: "installPlugin ${lib.escapeShellArg "${entry.path}"} ${group}/${entry.name}"
+        );
     in
     {
       options = {
@@ -51,7 +50,32 @@
         if duplicates != { } then
           throw "Duplicate Neovim plugins: ${lib.concatStringsSep ", " (builtins.attrNames duplicates)}"
         else
-          pkgs.linkFarm "${config.name}-plugins" (links "start" start ++ links "opt" opt);
+          pkgs.runCommand "${config.name}-plugins" { } ''
+            mkdir -p "$out/pack/nixforge/"{start,opt}
+            cd "$out/pack/nixforge"
+            shopt -s dotglob nullglob
+
+            installPlugin() {
+              local src="$1" dest="$2"
+              local docs=("$src"/doc/*.txt)
+              if [[ -e "$src/doc/tags" || ''${#docs[@]} == 0 ]]; then
+                ln -s "$src" "$dest"
+                return
+              fi
+
+              # Only the new doc directory needs to be writable for :helptags.
+              mkdir "$dest"
+              ln -s -t "$dest" "$src"/*
+              rm "$dest/doc"
+              mkdir "$dest/doc"
+              ln -s -t "$dest/doc" "$src"/doc/*
+              (cd "$dest" && ${config.package}/bin/nvim --headless -u NONE -i NONE \
+                -c 'helptags doc' -c 'if v:errmsg != "" | cquit | endif' -c quit)
+            }
+
+            ${install "start" start}
+            ${install "opt" opt}
+          '';
 
       config.wrapperArgs = [
         "--set"
