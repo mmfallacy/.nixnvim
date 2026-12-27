@@ -28,5 +28,9 @@
       imports = lib.flatten [
         (import-tree ./wrapper)
       ];
+
+      perSystem = { pkgs, ... }: {
+        packages.shilpa = inputs.self.wrapper.build pkgs (import-tree ./shilpa);
+      };
     };
 }
