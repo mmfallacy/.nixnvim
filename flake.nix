@@ -3,6 +3,7 @@
 
   inputs = {
     nixpkgs.url = "https://channels.nixos.org/nixos-26.05/nixexprs.tar.xz";
+    nixpkgs-master.url = "https://channels.nixos.org/nixpkgs-unstable/nixexprs.tar.xz";
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.xz";
     systems.url = "github:nix-systems/default";
 
@@ -14,6 +15,16 @@
     shared-lib = {
       url = "path:./shared-lib";
       inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+
+    neovim = {
+      url = "path:./neovim";
+      inputs.nixpkgs.follows = "nixpkgs";
+      inputs.nixpkgs-master.follows = "nixpkgs-master";
+      inputs.nixpkgs-unstable.follows = "nixpkgs-unstable";
+      inputs.systems.follows = "systems";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.shared-lib.follows = "shared-lib";
     };
 
     opencode = {
@@ -31,13 +42,18 @@
       imports = [ ./options.nix ];
       systems = import inputs.systems;
 
-      perSystem = { pkgs, ... }: {
+      perSystem = { inputs', pkgs, ... }: {
         formatter = pkgs.nixfmt-tree;
+        packages = {
+          inherit (inputs'.neovim.packages) nvimrc;
+          neovim = inputs'.neovim.packages.nvimrc;
+        };
       };
 
       flake = inputs.nixpkgs.lib.mkMerge [
         inputs.shared-lib.outputs
         inputs.opencode.outputs
+        { neovimWrapper = inputs.neovim.wrapper; }
       ];
     };
 }
