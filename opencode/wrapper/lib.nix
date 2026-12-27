@@ -8,10 +8,14 @@ in
     let
       evaluated = pkgs.lib.evalModules {
         specialArgs = { inherit pkgs; };
-        modules = [ wrapper.options config.wrapper.module ] ++ pkgs.lib.toList modules;
+        modules = [ config.wrapper.module ] ++ pkgs.lib.toList modules;
       };
     in
-    pkgs.callPackage wrapper.builder { inherit (evaluated) config; };
+    wrapper.builder {
+      inherit pkgs;
+      inherit (pkgs) lib;
+      inherit (evaluated) config;
+    };
 
   flake.lib.wrap = wrapper.default;
 }
