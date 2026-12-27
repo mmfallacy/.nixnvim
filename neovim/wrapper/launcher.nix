@@ -43,6 +43,7 @@
             rm -rf "$out/share/applications"
           ''}
         '';
+        passthru = { inherit (config) configTree; };
         meta.mainProgram = name;
       };
     };

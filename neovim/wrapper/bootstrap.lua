@@ -1,6 +1,10 @@
 local config = vim.env.NIXFORGE_NVIM_CONFIG
+local pack = vim.env.NIXFORGE_NVIM_PACK
+vim.opt.packpath:prepend(pack)
+vim.opt.runtimepath:prepend(pack)
 vim.opt.runtimepath:prepend(config)
 vim.opt.runtimepath:append(config .. '/after')
+vim.env.NIXFORGE_NVIM_OPT = pack .. '/pack/nixforge/opt'
 
 -- Keep remote plugin hosts independent of the user's PATH.
 for _, host in ipairs({ 'python', 'python3', 'node', 'perl', 'ruby' }) do
