@@ -21,7 +21,9 @@ in
     pkgs.symlinkJoin {
       name = context.config.name;
       paths = [ launcher ] ++ wrapper.exposedPackages context;
-      passthru = { inherit configTree; };
+      passthru = {
+        config = configTree;
+      };
       meta.mainProgram = context.config.name;
     };
 }
