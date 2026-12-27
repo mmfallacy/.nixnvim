@@ -8,7 +8,9 @@
       ${config.wrapper.config.install context}
     '';
 
-  wrapper.launcher.env = { configTree, ... }: { XDG_CONFIG_HOME = "${configTree}"; };
+  wrapper.launcher.env = { configTree, ... }: {
+    XDG_CONFIG_HOME = lib.mkDefault "${configTree}";
+  };
   wrapper.launcher.args = lib.mkBefore (_: [
     "--unset"
     "OPENCODE_CONFIG_DIR"
