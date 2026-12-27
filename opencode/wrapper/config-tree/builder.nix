@@ -12,7 +12,6 @@ in
     }:
     let
       inherit (config)
-        settings
         tuiSettings
         ;
       json = formats.json { };
@@ -34,7 +33,6 @@ in
       mkdir -p "$out/opencode"
       cd "$out/opencode"
       ${wrapper.config.install { inherit config lib; }}
-      ${installJson "opencode.json" settings}
       ${installJson "cli.json" tuiSettings}
     '';
 }

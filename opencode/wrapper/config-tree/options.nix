@@ -6,12 +6,6 @@
       jsonObject = types.attrsOf (pkgs.formats.json { }).type;
     in
     {
-      options.settings = mkOption {
-        type = jsonObject;
-        default = { };
-        description = "Server settings for opencode.json.";
-      };
-
       options.tuiSettings = mkOption {
         type = jsonObject;
         default = { };
