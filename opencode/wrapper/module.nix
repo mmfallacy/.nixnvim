@@ -9,11 +9,5 @@
         type = types.package;
         default = pkgs.opencode;
       };
-
-      options.extraPackages = mkOption {
-        type = types.listOf types.package;
-        default = [ ];
-        description = "Packages exposed alongside OpenCode and on its PATH.";
-      };
     };
 }

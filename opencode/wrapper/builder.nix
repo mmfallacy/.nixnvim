@@ -1,5 +1,6 @@
 { config, ... }:
 let
+  inherit (config) wrapper;
   inherit (config.flake.wrapper) builder-parts;
 in
 {
@@ -15,7 +16,7 @@ in
     in
     symlinkJoin {
       name = "opencode";
-      paths = [ launcher ] ++ config.extraPackages;
+      paths = [ launcher ] ++ wrapper.exposedPackages { inherit config; };
       passthru = { inherit configTree; };
       meta.mainProgram = "opencode";
     };
