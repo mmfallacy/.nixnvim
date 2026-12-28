@@ -1,7 +1,8 @@
 {
   constants = {
-    models.smart = "openai/gpt-6.1-sol";
-    models.fast = "openai/gpt-5-nano";
+    models.smart = "openai/gpt-6.3-astra#high";
+    models.worker = "openai/gpt-6-luna#medium";
+    models.fast = "openai/gpt-6-luna#none";
     port = 49375;
   };
 }
