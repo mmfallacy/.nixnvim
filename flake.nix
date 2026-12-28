@@ -50,11 +50,11 @@
         inputs.shared-lib.outputs
         {
           inherit (inputs.opencode) packages;
-          opencode.wrapper = inputs.opencode.wrapper;
+          opencode = builtins.removeAttrs inputs.opencode.outputs [ "packages" ];
         }
         {
           inherit (inputs.neovim) packages;
-          neovim.wrapper = inputs.neovim.wrapper;
+          neovim = builtins.removeAttrs inputs.neovim.outputs [ "packages" ];
         }
       ];
     };
