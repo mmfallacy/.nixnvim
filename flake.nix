@@ -34,6 +34,14 @@
       inputs.flake-parts.follows = "flake-parts";
       inputs.shared-lib.follows = "shared-lib";
     };
+
+    zellij = {
+      url = "path:./zellij";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.systems.follows = "systems";
+      inputs.flake-parts.follows = "flake-parts";
+      inputs.shared-lib.follows = "shared-lib";
+    };
   };
 
   outputs =
@@ -55,6 +63,10 @@
         {
           inherit (inputs.neovim) packages;
           neovim = builtins.removeAttrs inputs.neovim.outputs [ "packages" ];
+        }
+        {
+          inherit (inputs.zellij) packages;
+          zellij = builtins.removeAttrs inputs.zellij.outputs [ "packages" ];
         }
       ];
     };
