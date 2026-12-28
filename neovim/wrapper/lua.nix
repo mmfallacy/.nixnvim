@@ -15,8 +15,8 @@
       };
 
       config.env = lib.optionalAttrs (packages != [ ]) {
-        NIXFORGE_LUA_PATH = luaLib.genLuaPathAbsStr luaEnv;
-        NIXFORGE_LUA_CPATH = luaLib.genLuaCPathAbsStr luaEnv;
+        NIXNVIM_LUA_PATH = luaLib.genLuaPathAbsStr luaEnv;
+        NIXNVIM_LUA_CPATH = luaLib.genLuaCPathAbsStr luaEnv;
       };
     };
 }

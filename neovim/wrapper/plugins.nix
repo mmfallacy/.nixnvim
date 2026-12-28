@@ -77,6 +77,6 @@
             ${install "opt" opt}
           '';
 
-      config.env.NIXFORGE_NVIM_PACK = "${config.configTree}";
+      config.env.NIXNVIM_PACK = "${config.configTree}";
     };
 }

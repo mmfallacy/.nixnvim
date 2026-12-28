@@ -1,15 +1,15 @@
-local config = vim.env.NIXFORGE_NVIM_CONFIG
-local pack = vim.env.NIXFORGE_NVIM_PACK
+local config = vim.env.NIXNVIM_CONFIG
+local pack = vim.env.NIXNVIM_PACK
 vim.opt.packpath:prepend(pack)
 vim.opt.runtimepath:prepend(pack)
 vim.opt.runtimepath:prepend(config)
 vim.opt.runtimepath:append(config .. '/after')
-vim.env.NIXFORGE_NVIM_OPT = pack .. '/pack/nixforge/opt'
+vim.env.NIXNVIM_OPT = pack .. '/pack/nixforge/opt'
 
 -- Extend this interpreter's search paths without changing child processes.
-if vim.env.NIXFORGE_LUA_PATH then
-  package.path = vim.env.NIXFORGE_LUA_PATH .. ';' .. package.path
-  package.cpath = vim.env.NIXFORGE_LUA_CPATH .. ';' .. package.cpath
+if vim.env.NIXNVIM_LUA_PATH then
+  package.path = vim.env.NIXNVIM_LUA_PATH .. ';' .. package.path
+  package.cpath = vim.env.NIXNVIM_LUA_CPATH .. ';' .. package.cpath
 end
 
 -- Keep remote plugin hosts independent of the user's PATH.

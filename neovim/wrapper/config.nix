@@ -19,7 +19,7 @@
 
       config.env = {
         NVIM_APPNAME = config.appName;
-        NIXFORGE_NVIM_CONFIG = "${config.configDir}";
+        NIXNVIM_CONFIG = "${config.configDir}";
         VIMINIT = "source ${./bootstrap.lua}";
       };
     };
