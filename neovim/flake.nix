@@ -30,9 +30,33 @@
         (import-tree ./wrapper)
       ];
 
-      perSystem = { config, pkgs, ... }: {
-        packages.nvimrc = inputs.self.wrapper.build pkgs (import-tree ./nvimrc);
-        packages.default = config.packages.nvimrc;
-      };
+      perSystem =
+        {
+          config,
+          extras,
+          pkgs,
+          system,
+          ...
+        }:
+        let
+          default = {
+            inherit system;
+            config.allowUnfree = true;
+          };
+        in
+        {
+          _module.args.pkgs = import inputs.nixpkgs default;
+
+          _module.args.extras = {
+            pkgs-unstable = import inputs.nixpkgs-unstable default;
+            pkgs-master = import inputs.nixpkgs-master default;
+          };
+
+          packages.nvimrc = inputs.self.wrapper.build pkgs {
+            imports = import-tree ./nvimrc;
+            _module.args = { inherit extras; };
+          };
+          packages.default = config.packages.nvimrc;
+        };
     };
 }

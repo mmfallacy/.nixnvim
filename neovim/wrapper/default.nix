@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   ...
 }:
@@ -10,13 +9,8 @@
   config.flake.wrapper.build =
     pkgs: modules:
     let
-      inherit (pkgs.stdenv.hostPlatform) system;
       instance = pkgs.lib.evalModules {
-        specialArgs = {
-          inherit pkgs;
-          pkgs-master = inputs.nixpkgs-master.legacyPackages.${system};
-          pkgs-unstable = inputs.nixpkgs-unstable.legacyPackages.${system};
-        };
+        specialArgs = { inherit pkgs; };
         modules = [ config.wrapper.module ] ++ lib.toList modules;
       };
     in
