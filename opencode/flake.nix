@@ -29,8 +29,19 @@
         (import-tree ./wrapper)
       ];
 
-      perSystem = { pkgs, ... }: {
+      perSystem = { config, pkgs, ... }: {
         packages.shilpa = inputs.self.wrapper.build pkgs (import-tree ./shilpa);
+        packages.shilpa-dev = inputs.self.wrapper.build pkgs {
+          imports = import-tree ./shilpa;
+          name = lib.mkForce "shilpa-dev";
+          dev = {
+            enable = true;
+            configDir = "/home/mmfallacy/.nixnvim-new/opencode-dev";
+          };
+        };
+        packages.export-config = pkgs.callPackage ./export-config.nix {
+          source = config.packages.shilpa.config;
+        };
       };
     };
 }
