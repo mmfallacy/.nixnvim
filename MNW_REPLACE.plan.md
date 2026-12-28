@@ -9,12 +9,14 @@ Mirror [OpenCode](opencode/flake.nix): `wrapper/` builds any instance.
 neovim/
 ├── flake.nix
 ├── flake.lock
+├── checks/            # headless smoke test
 ├── wrapper/           # reusable flake-parts modules
 └── nvimrc/
     ├── toplevel.nix   # instance settings
     ├── plugins.nix
     ├── packages.nix
-    └── config/        # immutable init.lua, lua/, lsp/, after/
+    ├── treesitter.nix
+    └── config/        # immutable Lua source
 ```
 
 Import `./wrapper` into flake-parts. Build the instance in `perSystem`:
@@ -25,12 +27,13 @@ packages.nvimrc = inputs.self.wrapper.build pkgs (import-tree ./nvimrc);
 
 ## Roadmap
 
-Implement phases 1–4 incrementally. Stop before migrating the full configuration.
+**Phases 1–4 complete.** Each `tmp/nvim-automode-<phase>` branch builds on the previous one.
+Run `nix run ./neovim` or verify with `nix flake check ./neovim`.
 
 ### 1. Scaffold — launch a minimal editor
 
-- [ ] **Subflake:** Create `neovim/` with its own lock, `flake-parts`, `systems` and `shared-lib`. Load `wrapper/` with `import-tree`.
-- [ ] **Package sets:** Keep stable as the default for Neovim and all packages. Select master or unstable explicitly per package.
+- [x] **Subflake:** Create `neovim/` with its own lock, `flake-parts`, `systems` and `shared-lib`. Load `wrapper/` with `import-tree`.
+- [x] **Package sets:** Keep stable as the default for Neovim and all packages. Select master or unstable explicitly per package.
 
   | Flake input | Channel | Package set |
   | --- | --- | --- |
@@ -38,27 +41,27 @@ Implement phases 1–4 incrementally. Stop before migrating the full configurati
   | `nixpkgs-master` | `nixpkgs-unstable` | `pkgs-master` |
   | `nixpkgs-unstable` | `nixos-unstable` | `pkgs-unstable` |
 
-- [ ] **Builder:** Use `lib.evalModules` in `wrapper.build pkgs modules`. Validate `name`, `package` and `configDir` from `nvimrc/toplevel.nix`.
-- [ ] **Launcher:** Wrap `neovim-unwrapped` as `nvim`. Make `nvimrc` the subflake default so `nix run ./neovim` works.
-- [ ] **Root:** Add `nixpkgs-master` and follow all three package inputs plus shared inputs. Export `.#nvimrc`, keep `.#neovim` as an alias and expose `neovimWrapper.build`.
+- [x] **Builder:** Use `lib.evalModules` in `wrapper.build pkgs modules`. Validate the instance's `name` and `package`.
+- [x] **Launcher:** Wrap `neovim-unwrapped` as `nvim`. Make `nvimrc` the subflake default so `nix run ./neovim` works.
+- [x] **Root:** Add `nixpkgs-master` and follow all three package inputs plus shared inputs. Export `.#nvimrc`, keep `.#neovim` as an alias and expose `neovimWrapper.build`.
 
 ### 2. Lua — run entirely from the Nix store
 
-- [ ] **Config:** Set `configDir = ./config` in `nvimrc/toplevel.nix`. Load `init.lua` once and resolve `lua/`, `lsp/` and `after/` without the checkout. Edits require a rebuild.
-- [ ] **State:** Set `NVIM_APPNAME=mnw` for this instance. Check that Neovim finds the existing data directory.
-- [ ] **Packaging:** Preserve runtime files, man pages, version, `mainProgram` and `wrapperArgs`. Keep the Linux desktop entry only for `nvim`.
+- [x] **Config:** Validate `configDir = ./config` in `nvimrc/toplevel.nix`. Load `init.lua` once and resolve `lua/`, `lsp/` and `after/` without the checkout. Edits require a rebuild.
+- [x] **State:** Set `NVIM_APPNAME=mnw` for this instance. Check that Neovim finds the existing data directory.
+- [x] **Packaging:** Preserve runtime files, man pages, version, `mainProgram` and `wrapperArgs`. Keep the Linux desktop entry only for `nvim`.
 
 ### 3. Plugins — load one plugin offline
 
-- [ ] **Layout:** Build read-only `start` and `opt` directories. Expose `.configTree` for inspection. Infer package names, allow explicit names and reject duplicates.
-- [ ] **Loading:** Set `packpath` and `runtimepath`. Start `lazy.nvim`, pass Lua the `opt` path and verify `oil.nvim` loads only on demand, offline.
-- [ ] **Help:** Generate missing tags. Open `:help oil.nvim` after loading Oil.
+- [x] **Layout:** Build read-only `start` and `opt` directories. Expose `.configTree` for inspection. Infer package names, allow explicit names and reject duplicates.
+- [x] **Loading:** Set `packpath` and `runtimepath`. Start `lazy.nvim`, pass Lua the `opt` path and verify `oil.nvim` loads only on demand, offline.
+- [x] **Help:** Generate missing tags. Open `:help oil.nvim` after loading Oil.
 
 ### 4. Dependencies — prove each runtime works
 
-- [ ] **Treesitter:** Make parsers and queries available before plugins load. Check Nix and HTTP buffers.
-- [ ] **Lua libraries:** Load `rest.nvim` with its dependencies. Exercise the native Telescope FZF extension.
-- [ ] **Tools:** Append bundled LSPs and formatters to PATH. Verify a project's version wins.
+- [x] **Treesitter:** Make parsers and queries available before plugins load. Check Nix and HTTP buffers.
+- [x] **Lua libraries:** Load `rest.nvim` with its dependencies. Exercise the native Telescope FZF extension.
+- [x] **Tools:** Append bundled LSPs and formatters to PATH. Verify a project's version wins.
 
 ### 5. Migration — switch to the real config
 
