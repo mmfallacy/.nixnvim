@@ -37,27 +37,24 @@
           type = types.listOf types.str;
           default = [ ];
         };
-        finalPackage = mkOption {
+        launcher = mkOption {
           type = types.package;
+          internal = true;
           readOnly = true;
         };
       };
 
-      config.finalPackage = pkgs.symlinkJoin {
-        pname = name;
-        version = package.version;
+      config.launcher = pkgs.symlinkJoin {
+        name = "${name}-launcher";
         paths = [ package ];
-        nativeBuildInputs = [ pkgs.makeWrapper ];
+        nativeBuildInputs = [ pkgs.makeShellWrapper ];
         postBuild = ''
-          rm "$out/bin/nvim"
-          makeWrapper ${package}/bin/nvim "$out/bin/${name}" \
+          # Keep the upstream runtime and man pages, but not its hard-coded launcher.
+          rm -f "$out/share/applications/nvim.desktop"
+          mv --update=none "$out/bin/nvim" "$out/bin/${name}"
+          wrapProgramShell "$out/bin/${name}" \
             ${lib.escapeShellArgs (envArgs ++ config.wrapperArgs)}
-          ${lib.optionalString (name != "nvim" || !pkgs.stdenv.hostPlatform.isLinux) ''
-            rm -rf "$out/share/applications"
-          ''}
         '';
-        passthru = { inherit (config) configTree; };
-        meta.mainProgram = name;
       };
     };
 }
