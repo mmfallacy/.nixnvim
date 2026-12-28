@@ -7,47 +7,30 @@
       ...
     }:
     let
-      inherit (config.plugins) start opt;
-      docPaths = builtins.listToAttrs (
-        map (plugin: {
-          name = plugin.name;
-          value = "${plugin.path}/doc";
-        }) (start ++ opt)
-      );
+      plugins = config.plugins.start ++ config.plugins.opt;
+      pluginDocs = map (plugin: "${plugin.path}/doc") plugins;
     in
     {
       options.helpTags = lib.mkOption {
         type = lib.types.package;
         readOnly = true;
-        description = "Shared help directory for plugins without a prebuilt tag index.";
+        description = "Shared help index for plugins without prebuilt tags.";
       };
 
-      config.helpTags =
-        pkgs.runCommand "${config.name}-helptags"
-          {
-            __structuredAttrs = true;
-            inherit docPaths;
-          }
-          ''
-            mkdir -p "$out/doc/plugins"
-            shopt -s nullglob
+      config.helpTags = pkgs.runCommand "${config.name}-helptags" { } ''
+        mkdir -p "$out/doc/plugins"
 
-            # :helptags scans recursively, so plugins can share help filenames.
-            for name in "''${!docPaths[@]}"; do
-              doc="''${docPaths[$name]}"
-              files=("$doc"/*.txt)
-              if [[ ! -e "$doc/tags" && ''${#files[@]} -gt 0 ]]; then
-                ln -s "$doc" "$out/doc/plugins/$name"
-              fi
-            done
+        for doc in ${lib.escapeShellArgs pluginDocs}; do
+          if [[ -d "$doc" && ! -e "$doc/tags" ]]; then
+            ln -s "$doc" "$out/doc/plugins/$(basename "$(dirname "$doc")")"
+          fi
+        done
 
-            dirs=("$out"/doc/plugins/*)
-            if (( ''${#dirs[@]} )); then
-              ${config.package}/bin/nvim --headless -u NONE -i NONE \
-                -c "helptags $out/doc" \
-                -c 'if v:errmsg != "" | cquit | endif' \
-                -c quit
-            fi
-          '';
+        # E151 means there are no help files to index.
+        ${config.package}/bin/nvim --headless -u NONE -i NONE \
+          -c "try | helptags $out/doc | catch /:E151:/ | endtry" \
+          -c 'if v:errmsg != "" | cquit | endif' \
+          -c quit
+      '';
     };
 }
