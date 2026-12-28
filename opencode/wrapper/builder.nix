@@ -4,26 +4,17 @@ let
 in
 {
   wrapper.builder =
-    pkgs: modules:
+    context@{ pkgs, config, ... }:
     let
-      inherit (pkgs) lib;
-      evaluated = lib.evalModules {
-        specialArgs = { inherit pkgs; };
-        modules = [ wrapper.module ] ++ lib.toList modules;
-      };
-      context = {
-        inherit pkgs lib;
-        inherit (evaluated) config;
-      };
       configTree = wrapper.config.build context;
       launcher = wrapper.launcher.build (context // { inherit configTree; });
     in
     pkgs.symlinkJoin {
-      name = context.config.name;
+      name = config.name;
       paths = [ launcher ] ++ wrapper.exposedPackages context;
       passthru = {
         config = configTree;
       };
-      meta.mainProgram = context.config.name;
+      meta.mainProgram = config.name;
     };
 }

@@ -19,5 +19,26 @@ in
     };
   };
 
-  config.flake.wrapper.build = config.wrapper.builder;
+  config.flake.wrapper.build =
+    pkgs: modules:
+    pkgs.lib.makeOverridable (
+      overrides:
+      let
+        instance = pkgs.lib.evalModules {
+          specialArgs = { inherit pkgs; };
+          modules = [
+            config.wrapper.module
+          ]
+          ++ lib.toList modules
+          ++ [
+            { config = lib.mkForce overrides; }
+          ];
+        };
+      in
+      config.wrapper.builder {
+        inherit pkgs;
+        inherit (pkgs) lib;
+        inherit (instance) config;
+      }
+    ) { };
 }
