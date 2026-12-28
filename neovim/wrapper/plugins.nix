@@ -8,9 +8,9 @@
       ...
     }:
     let
-      inherit (lib) mkOption types;
+      inherit (lib) concatLines escapeShellArg mkOption types;
       inherit (inputs.shared-lib.lib) duplicate-keys-by;
-      inherit (config) plugins;
+      inherit (config.plugins) start opt;
 
       namedPlugin = types.submodule {
         options = {
@@ -32,13 +32,7 @@
         description = "Plugin packages or explicit { name, path } entries.";
       };
 
-      duplicateNames = duplicate-keys-by (entry: entry.name) (plugins.start ++ plugins.opt);
-
-      installPlugins =
-        group:
-        lib.concatMapStringsSep "\n" (
-          plugin: "ln -s ${lib.escapeShellArg "${plugin.path}"} ${group}/${plugin.name}"
-        ) plugins.${group};
+      duplicateNames = duplicate-keys-by (entry: entry.name) (start ++ opt);
     in
     {
       options = {
@@ -58,8 +52,8 @@
           pkgs.runCommand "${config.name}-plugins" { } ''
             mkdir -p "$out/pack/nixforge/"{start,opt}
             cd "$out/pack/nixforge"
-            ${installPlugins "start"}
-            ${installPlugins "opt"}
+            ${concatLines (map (p: "ln -s ${escapeShellArg "${p.path}"} start/${p.name}") start)}
+            ${concatLines (map (p: "ln -s ${escapeShellArg "${p.path}"} opt/${p.name}") opt)}
           '';
     };
 }
