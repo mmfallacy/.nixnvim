@@ -25,7 +25,7 @@
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = import inputs.systems;
-      imports = import-tree ./wrapper;
+      imports = import-tree ./wrapper ++ import-tree ./checks;
 
       perSystem = { config, pkgs, ... }: {
         packages.nvimrc = inputs.self.wrapper.build pkgs (import-tree ./nvimrc);
