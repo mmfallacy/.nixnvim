@@ -47,9 +47,10 @@
         {
           _module.args.pkgs = import inputs.nixpkgs default;
 
-          _module.args.extras = {
+          _module.args.extras = rec {
             pkgs-unstable = import inputs.nixpkgs-unstable default;
             pkgs-master = import inputs.nixpkgs-master default;
+            mypkgs = pkgs-unstable.callPackage ./packages { };
           };
 
           packages.nvimrc = inputs.self.wrapper.build pkgs {
