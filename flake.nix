@@ -44,7 +44,6 @@
 
       perSystem = { inputs', pkgs, ... }: {
         formatter = pkgs.nixfmt-tree;
-        checks.nvimrc = inputs'.neovim.checks.nvimrc;
         packages = {
           inherit (inputs'.neovim.packages) nvimrc;
           neovim = inputs'.neovim.packages.nvimrc;

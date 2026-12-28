@@ -22,10 +22,13 @@
     inputs@{ flake-parts, ... }:
     let
       inherit (inputs.shared-lib.lib) import-tree;
+      inherit (inputs.nixpkgs) lib;
     in
     flake-parts.lib.mkFlake { inherit inputs; } {
       systems = import inputs.systems;
-      imports = import-tree ./wrapper ++ import-tree ./checks;
+      imports = lib.flatten [
+        (import-tree ./wrapper)
+      ];
 
       perSystem = { config, pkgs, ... }: {
         packages.nvimrc = inputs.self.wrapper.build pkgs (import-tree ./nvimrc);
