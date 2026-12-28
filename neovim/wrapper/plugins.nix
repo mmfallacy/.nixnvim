@@ -1,3 +1,4 @@
+{ inputs, ... }:
 {
   wrapper.module =
     {
@@ -8,75 +9,57 @@
     }:
     let
       inherit (lib) mkOption types;
+      inherit (inputs.shared-lib.lib) duplicate-keys-by;
+      inherit (config) plugins;
 
-      # Most plugin packages already have the name their Lua loader expects.
       namedPlugin = types.submodule {
         options = {
           name = mkOption { type = types.strMatching "[a-zA-Z0-9_][a-zA-Z0-9_.+-]*"; };
           path = mkOption { type = types.pathInStore; };
         };
       };
-      plugin = types.coercedTo types.package (pkg: {
+
+      pluginFromPackage = pkg: {
         name = lib.removePrefix "vimplugin-" (lib.getName pkg);
         path = pkg;
-      }) namedPlugin;
+      };
+
+      pluginType = types.coercedTo types.package pluginFromPackage namedPlugin;
 
       pluginList = mkOption {
-        type = types.listOf plugin;
+        type = types.listOf pluginType;
         default = [ ];
         description = "Plugin packages or explicit { name, path } entries.";
       };
 
-      inherit (config.plugins) start opt;
-      byName = lib.groupBy (entry: entry.name) (start ++ opt);
-      duplicates = lib.filterAttrs (_: entries: builtins.length entries > 1) byName;
-      install =
+      duplicateNames = duplicate-keys-by (entry: entry.name) (plugins.start ++ plugins.opt);
+
+      installPlugins =
         group:
         lib.concatMapStringsSep "\n" (
-          entry: "installPlugin ${lib.escapeShellArg "${entry.path}"} ${group}/${entry.name}"
-        );
+          plugin: "ln -s ${lib.escapeShellArg "${plugin.path}"} ${group}/${plugin.name}"
+        ) plugins.${group};
     in
     {
       options = {
         plugins.start = pluginList;
         plugins.opt = pluginList;
-        configTree = mkOption {
+        pluginTree = mkOption {
           type = types.package;
           readOnly = true;
+          description = "Neovim packages under pack/nixforge/{start,opt}.";
         };
       };
 
-      config.configTree =
-        if duplicates != { } then
-          throw "Duplicate Neovim plugins: ${lib.concatStringsSep ", " (builtins.attrNames duplicates)}"
+      config.pluginTree =
+        if duplicateNames != [ ] then
+          throw "Duplicate Neovim plugins: ${lib.concatStringsSep ", " duplicateNames}"
         else
           pkgs.runCommand "${config.name}-plugins" { } ''
             mkdir -p "$out/pack/nixforge/"{start,opt}
             cd "$out/pack/nixforge"
-            shopt -s dotglob nullglob
-
-            installPlugin() {
-              local src="$1" dest="$2"
-              local docs=("$src"/doc/*.txt)
-              if [[ -e "$src/doc/tags" || ''${#docs[@]} == 0 ]]; then
-                ln -s "$src" "$dest"
-                return
-              fi
-
-              # Only the new doc directory needs to be writable for :helptags.
-              mkdir "$dest"
-              ln -s -t "$dest" "$src"/*
-              rm "$dest/doc"
-              mkdir "$dest/doc"
-              ln -s -t "$dest/doc" "$src"/doc/*
-              (cd "$dest" && ${config.package}/bin/nvim --headless -u NONE -i NONE \
-                -c 'helptags doc' -c 'if v:errmsg != "" | cquit | endif' -c quit)
-            }
-
-            ${install "start" start}
-            ${install "opt" opt}
+            ${installPlugins "start"}
+            ${installPlugins "opt"}
           '';
-
-      config.env.NIXNVIM_PACK = "${config.configTree}";
     };
 }
