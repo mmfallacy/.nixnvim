@@ -29,12 +29,11 @@
 
       config.configTree = pkgs.buildEnv {
         name = "${config.name}-config";
-        paths = [
-          config.configDir
+        paths = lib.optional (!config.dev.enable) config.configDir ++ [
           config.helpTags
           config.pluginTree
         ];
-        postBuild = ''
+        postBuild = lib.optionalString (!config.dev.enable) ''
           if [[ ! -f "$out/init.lua" ]]; then
             echo "Neovim configDir must contain init.lua: ${config.configDir}" >&2
             exit 1
@@ -44,7 +43,8 @@
 
       config.env = {
         NVIM_APPNAME = config.appName;
-        NIXNVIM_CONFIG = "${config.configTree}";
+        NIXNVIM_CONFIG = lib.mkDefault "${config.configTree}";
+        NIXNVIM_PACK = "${config.configTree}";
         VIMINIT = "source ${./bootstrap.lua}";
       };
     };

@@ -8,8 +8,12 @@ for _, host in ipairs({ "python", "python3", "node", "perl", "ruby" }) do
 end
 
 local config = vim.env.NIXNVIM_CONFIG
-vim.opt.packpath:prepend(config)
+local pack = vim.env.NIXNVIM_PACK
+vim.opt.packpath:prepend(pack)
+if pack ~= config then
+	vim.opt.runtimepath:prepend(pack)
+end
 vim.opt.runtimepath:prepend(config)
 vim.opt.runtimepath:append(config .. "/after")
-vim.env.NIXNVIM_OPT = config .. "/pack/nixforge/opt"
+vim.env.NIXNVIM_OPT = pack .. "/pack/nixforge/opt"
 dofile(config .. "/init.lua")
