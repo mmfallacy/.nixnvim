@@ -42,18 +42,20 @@
       imports = [ ./options.nix ];
       systems = import inputs.systems;
 
-      perSystem = { inputs', pkgs, ... }: {
+      perSystem = { pkgs, ... }: {
         formatter = pkgs.nixfmt-tree;
-        packages = {
-          inherit (inputs'.neovim.packages) nvimrc;
-          neovim = inputs'.neovim.packages.nvimrc;
-        };
       };
 
       flake = inputs.nixpkgs.lib.mkMerge [
         inputs.shared-lib.outputs
-        inputs.opencode.outputs
-        { neovimWrapper = inputs.neovim.wrapper; }
+        {
+          inherit (inputs.opencode) packages;
+          opencode.wrapper = inputs.opencode.wrapper;
+        }
+        {
+          inherit (inputs.neovim) packages;
+          neovim.wrapper = inputs.neovim.wrapper;
+        }
       ];
     };
 }

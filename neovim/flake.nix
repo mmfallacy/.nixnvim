@@ -32,7 +32,6 @@
 
       perSystem =
         {
-          config,
           extras,
           pkgs,
           system,
@@ -57,7 +56,6 @@
             imports = import-tree ./nvimrc;
             _module.args = { inherit extras; };
           };
-          packages.default = config.packages.nvimrc;
         };
     };
 }
