@@ -9,10 +9,12 @@
     }:
     let
       kdl = inputs.shared-lib.lib.kdl { inherit pkgs; };
+
       fragment = lib.mkOption {
         type = lib.types.lines;
         default = "";
       };
+
       withNewline = text: lib.optionalString (text != "") (lib.removeSuffix "\n" text + "\n");
     in
     {
@@ -62,6 +64,7 @@
           ''
             mkdir -p "$out"
             cat "$prependPath" "$settings" "$appendPath" > "$out/config.kdl"
+            ln -s ${config.layoutDir} "$out/layouts"
           '';
     };
 }
