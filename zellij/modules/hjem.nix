@@ -14,7 +14,7 @@ in
 
     package = lib.mkOption {
       type = lib.types.package;
-      default = packages.${pkgs.stdenv.hostPlatform.system}.zellij;
+      default = packages.${pkgs.stdenv.hostPlatform.system}.zellijrc;
       description = "Wrapped Zellij package to install.";
     };
 

@@ -32,7 +32,6 @@
 
       perSystem =
         {
-          config,
           extras,
           pkgs,
           system,
@@ -56,14 +55,6 @@
           packages.nvimrc = inputs.self.wrapper.build pkgs {
             imports = import-tree ./nvimrc;
             _module.args = { inherit extras; };
-          };
-          packages.nvimrc-dev = config.packages.nvimrc.override {
-            name = "nvim-dev";
-            appName = "nvim-dev";
-            dev = {
-              enable = true;
-              configDir = "/home/mmfallacy/.nixnvim-new/neovim/nvimrc/config";
-            };
           };
         };
     };

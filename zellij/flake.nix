@@ -31,7 +31,7 @@
       flake.hjemModules.zellij = import ./modules/hjem.nix { inherit (inputs.self) packages; };
 
       perSystem = { pkgs, ... }: {
-        packages.zellij = inputs.self.wrapper.build pkgs (import-tree ./zellijrc);
+        packages.zellijrc = inputs.self.wrapper.build pkgs (import-tree ./zellijrc);
       };
     };
 }

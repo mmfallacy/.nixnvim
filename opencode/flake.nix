@@ -31,14 +31,7 @@
 
       perSystem = { config, pkgs, ... }: {
         packages.shilpa = inputs.self.wrapper.build pkgs (import-tree ./shilpa);
-        packages.shilpa-dev = config.packages.shilpa.override {
-          name = "shilpa-dev";
-          dev = {
-            enable = true;
-            configDir = "/home/mmfallacy/.nixnvim-new/opencode-dev";
-          };
-        };
-        packages.export-config = pkgs.callPackage ./export-config.nix {
+        packages.opencode-export-config = pkgs.callPackage ./export-config.nix {
           source = config.packages.shilpa.config;
         };
       };
