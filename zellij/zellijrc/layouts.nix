@@ -1,18 +1,5 @@
-{ config, pkgs, ... }:
+{ config, ... }:
 {
-  extraPackages =
-    let
-      devforge = pkgs.writeShellApplication {
-        name = "devforge";
-        text = ''
-          exec zellij --layout dev "$@"
-        '';
-      };
-    in
-    [
-      devforge
-    ];
-
   layouts.dev = ''
     layout {
       default_tab_template {

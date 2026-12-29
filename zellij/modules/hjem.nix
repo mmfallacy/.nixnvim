@@ -7,6 +7,12 @@
 }:
 let
   cfg = config.custom.home.zellij;
+  devforge = pkgs.writeShellApplication {
+    name = "devforge";
+    text = ''
+      exec ${lib.getExe cfg.package} --layout dev "$@"
+    '';
+  };
 in
 {
   options.custom.home.zellij = {
@@ -34,7 +40,10 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    packages = [ cfg.package ];
+    packages = [
+      cfg.package
+      devforge
+    ];
 
     files = lib.mkIf cfg.enableZshIntegration {
       ".zshrc".text = lib.mkOrder 200 ''
