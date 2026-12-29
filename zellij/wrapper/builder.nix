@@ -7,18 +7,11 @@
       ...
     }:
     let
-      packageList = description: lib.mkOption {
-        type = lib.types.listOf lib.types.package;
-        default = [ ];
-        inherit description;
-      };
-
-      packages = config.extraPackages ++ config.runtimePackages;
-      pathArgs = lib.optionals (packages != [ ]) [
+      pathArgs = lib.optionals (config.extraPackages != [ ]) [
         "--prefix"
         "PATH"
         ":"
-        (lib.makeBinPath packages)
+        (lib.makeBinPath config.extraPackages)
       ];
     in
     {
@@ -29,8 +22,11 @@
           description = "Zellij package to wrap.";
         };
 
-        extraPackages = packageList "Packages exposed alongside Zellij and on its PATH.";
-        runtimePackages = packageList "Packages added only to Zellij's PATH.";
+        extraPackages = lib.mkOption {
+          type = lib.types.listOf lib.types.package;
+          default = [ ];
+          description = "Packages prepended to Zellij's PATH.";
+        };
 
         name = lib.mkOption {
           type = lib.types.strMatching "[a-zA-Z0-9_][a-zA-Z0-9_.+-]*";
@@ -47,7 +43,7 @@
       config.finalPackage = pkgs.symlinkJoin {
         pname = config.name;
         version = config.package.version;
-        paths = [ config.package ] ++ config.extraPackages;
+        paths = [ config.package ];
         nativeBuildInputs = [ pkgs.makeWrapper ];
         postBuild = ''
           rm "$out/bin/zellij"

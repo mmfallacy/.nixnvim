@@ -21,7 +21,6 @@
           package,
           constants,
           extraPackages,
-          runtimePackages,
         }@args:
         let
           instance = initial.extendModules {
