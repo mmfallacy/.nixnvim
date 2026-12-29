@@ -8,20 +8,26 @@
 
   config.flake.wrapper.build =
     pkgs: modules:
-    pkgs.lib.makeOverridable (
-      overrides:
-      let
-        instance = pkgs.lib.evalModules {
-          specialArgs = { inherit pkgs; };
-          modules = [
-            config.wrapper.module
-          ]
-          ++ lib.toList modules
-          ++ [
-            { config = lib.mkForce overrides; }
-          ];
-        };
-      in
-      instance.config.finalPackage
-    ) { };
+    let
+      initial = pkgs.lib.evalModules {
+        specialArgs = { inherit pkgs; };
+        modules = [ config.wrapper.module ] ++ lib.toList modules;
+      };
+
+      build =
+        {
+          # List overridable options as function args.
+          name,
+          package,
+          constants,
+          extraPackages,
+        }@args:
+        let
+          instance = initial.extendModules {
+            modules = [ { config = lib.mkForce args; } ];
+          };
+        in
+        instance.config.finalPackage;
+    in
+    pkgs.lib.callPackageWith initial.config build { };
 }
