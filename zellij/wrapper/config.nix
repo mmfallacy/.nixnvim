@@ -9,6 +9,11 @@
     }:
     let
       kdl = inputs.shared-lib.lib.kdl { inherit pkgs; };
+      fragment = lib.mkOption {
+        type = lib.types.lines;
+        default = "";
+      };
+      withNewline = text: lib.optionalString (text != "") (lib.removeSuffix "\n" text + "\n");
     in
     {
       options = {
@@ -26,9 +31,14 @@
         };
 
         extraConfig = lib.mkOption {
-          type = lib.types.lines;
-          default = "";
-          description = "Raw KDL appended after the generated settings.";
+          type = lib.types.coercedTo lib.types.lines (value: { append = value; }) (
+            lib.types.submodule {
+              options.prepend = fragment;
+              options.append = fragment;
+            }
+          );
+          default = { };
+          description = "Raw KDL to prepend or append to the generated settings. A string appends.";
         };
 
         configTree = lib.mkOption {
@@ -42,12 +52,16 @@
         pkgs.runCommand "zellij-config"
           {
             settings = kdl.generate "config.kdl" config.settings;
-            inherit (config) extraConfig;
-            passAsFile = [ "extraConfig" ];
+            prepend = withNewline config.extraConfig.prepend;
+            append = withNewline config.extraConfig.append;
+            passAsFile = [
+              "prepend"
+              "append"
+            ];
           }
           ''
             mkdir -p "$out"
-            cat "$settings" "$extraConfigPath" > "$out/config.kdl"
+            cat "$prependPath" "$settings" "$appendPath" > "$out/config.kdl"
           '';
     };
 }
