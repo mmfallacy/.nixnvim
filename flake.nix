@@ -65,7 +65,7 @@
           neovim = builtins.removeAttrs inputs.neovim.outputs [ "packages" ];
         }
         {
-          inherit (inputs.zellij) packages;
+          inherit (inputs.zellij) packages hjemModules;
           zellij = builtins.removeAttrs inputs.zellij.outputs [ "packages" ];
         }
       ];
